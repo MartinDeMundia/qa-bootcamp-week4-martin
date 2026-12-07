@@ -1,4 +1,4 @@
-# QA Bootcamp, Week 4: Java Starter Mugambi M. Mundia
+# QA Bootcamp, Week 4: Java Starter - Mugambi M. Mundia
 
 A small Maven project for Monday and Tuesday of Week 4. The aim is to understand how an existing Java project works, make changes and run tests. We build on the validator from Week 2 (TypeScript) and Week 3 (Python), rather than starting a new project from scratch.
 
