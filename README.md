@@ -1,102 +1,61 @@
-# QA Bootcamp, Week 4: Java Starter - Mugambi M. Mundia
+## UI Automation Tests
 
-A small Maven project for Monday and Tuesday of Week 4. The aim is to understand how an existing Java project works, make changes and run tests. We build on the validator from Week 2 (TypeScript) and Week 3 (Python), rather than starting a new project from scratch.
+The UI tests use Playwright with TypeScript and the Page Object Model to verify key Toolshop shopping features.
 
-## What is in it
+### Test Coverage
 
-| Path | What it contains |
-|---|---|
-| `src/main/java/.../validator` | User, Settings and ProfileValidator classes |
-| `src/test/java/.../validator` | JUnit tests for the profile validator |
-| `src/test/java/.../api` | REST Assured tests for the Toolshop API |
-| `pom.xml` | Maven dependencies and project configuration |
+| Test ID | Test Scenario | What is Verified |
+|---|---|---|
+| TC-04 | Category filtering | Selecting a product category filters the displayed catalogue. |
+| TC-01 | Combined search, price filtering and sorting | Searching for Pliers, applying an inclusive price range and selecting ascending price order. |
 
-## What I worked on
+### TC-04 – Category Filtering
 
-- Read and understood the existing Java classes.
-- Practised Java methods, constructors, data types and conditional statements.
-- Worked with `null` checks to handle missing values safely.
-- Added `notificationLabel()` to the `ProfileValidator` class.
-- Added three JUnit tests to check the notification labels.
+**Test file:** `tests/category_filter.spec.ts`
 
-The `notificationLabel()` method returns:
+This test checks that selecting a product category updates the displayed products. It uses Playwright locators to interact with the category filter and inspect the resulting product list.
 
-| Notification setting | Result |
-|---|---|
-| `true` | `on` |
-| `false` | `off` |
-| `null` | `not set` |
-| Missing settings | `not set` |
+### TC-01 – Combined Search, Price Filtering and Sorting
 
-The existing `isNotified()` method is also retained. It returns `true` or `false` depending on the notification setting.
+**Test file:** `tests/ui-search-filter-sort.spec.ts`
 
-## Run the tests
+This test covers three operations in one scenario:
 
-Use the Maven wrapper so you don't need to install Maven separately.
+- Search for products containing `Pliers`, without depending on letter casing.
+- Apply an inclusive price range from 1 to 100.
+- Select `Price (Low - High)` and verify that displayed prices are in ascending numerical order.
 
-**Mac or Linux**
+**Expected result:** Every displayed product should match the search term, fall within the selected price range and appear in ascending price order.
 
-Run all tests:
+**Expected-result sources:**
+- Toolshop Release 2.4 test brief.
+- Product Owner clarifications on search, combined filters and inclusive price boundaries.
 
-```bash
-./mvnw test
-```
+### Page Object
 
-Run only the profile validator tests:
+Shared page interactions and product-reading methods are maintained in:
+
+`pages/HomePage.ts`
+
+### Running the UI Tests
+
+Run both tests individually:
 
 ```bash
-./mvnw test -Dtest=ProfileValidatorTest
+npx playwright test tests/category_filter.spec.ts
+npx playwright test tests/ui-search-filter-sort.spec.ts
 ```
 
-Run only the Toolshop API tests:
+Run the complete Playwright suite:
 
 ```bash
-./mvnw test -Dtest=ToolshopApiTest
+npx playwright test
 ```
 
-**Windows**
+### Test Evidence
 
-Run all tests:
+Playwright execution reports and screenshots are stored in:
 
-```bash
-mvnw.cmd test
-```
+`test-results/`
 
-Run only the profile validator tests:
-
-```bash
-mvnw.cmd test -Dtest=ProfileValidatorTest
-```
-
-Maven compiles the project and runs the selected JUnit tests. Without `-Dtest`, it runs the full test suite.
-
-The first run downloads Maven and the required libraries, so it may take a few minutes and requires an internet connection.
-
-## Java version
-
-JDK 17 or newer is required. JDK 21 is recommended.
-
-Check your installed Java version:
-
-```bash
-java -version
-```
-
-## Can't install Java?
-
-Open the repository on GitHub, select **Code**, then **Codespaces**, and choose **Create codespace**.
-
-The `.devcontainer` folder provides the Java and Maven setup. Codespaces has a monthly free allowance, so use it if the local setup gives you trouble.
-
-## What I learned
-
-- Working with Java classes and methods.
-- Using JUnit annotations and assertions such as `@Test`, `assertTrue`, `assertFalse` and `assertEquals`.
-- Handling missing values using `null` checks.
-- Writing tests for different scenarios.
-- Running tests and understanding compilation errors and assertion failures.
-- Using Maven to run the test suite.
-
-## Current branch
-
-`week4-day16`
+Test failures are investigated to determine whether they originate from the application, automation code or test environment before being classified as product defects.
