@@ -1,72 +1,54 @@
-# Toolshop Release 2.4 – Release Recommendation | Mugambi M. Mundia
+# Toolshop Release 2.4 – QA Release Recommendation | Mugambi M. Mundia
 
-## Recommendation: HOLD
+## 1. Recommendation
 
-I recommend holding the Toolshop Release 2.4 release until the outstanding search and filtering behaviour is verified.
+**Recommendation: HOLD**
 
-The current test results provide some confidence in the individual API operations, but they do not provide enough evidence to confirm that all the Product Owner's requirements have been met.
+I recommend holding Release 2.4 until the combined search and filtering workflow is verified and the outstanding release criteria have sufficient test evidence.
 
-## 1. Testing evidence
+Some individual API checks passed, but the current results do not demonstrate that the complete search, category, price-filtering and sorting workflow works as required.
 
-I implemented Playwright TypeScript regression tests covering API search, price filtering, sorting and UI category filtering.
+## 2. Evidence reviewed
 
-The latest API regression execution reported:
+| Area | Current evidence | Assessment |
+|---|---|---|
+| No-results API search (TC-02) | [API regression test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/api-search-regression.spec.ts) | Passed. The API returned no products for the unmatched search term. The UI no-results message has not been verified. |
+| Partial and case-insensitive search (TC-03) | [API regression test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/api-search-regression.spec.ts) | Under investigation. The `pliers` and `PLIERS` queries returned matching products. The `liers` result still needs to be captured. This is not yet a confirmed defect. |
+| Category filtering (TC-04) | [Category filter test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/category_filter.spec.ts) | Passed its current limited assertion: the product list changed and remained non-empty. It does not yet prove every returned product belongs to the selected category. |
+| Price filtering (TC-06) | [API regression test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/api-search-regression.spec.ts) | Passed for the tested range of 1–100. Exact minimum and maximum boundary cases have not been independently verified. |
+| Name sorting (TC-09) | [API regression test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/api-search-regression.spec.ts) | Ascending order check passed for the returned API page. Descending order and sorting across all pages remain unverified. |
+| Price sorting (TC-10) | [API regression test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/api-search-regression.spec.ts) | Ascending numerical order check passed for the returned API page. Descending order and sorting across all pages remain unverified. |
+| Combined UI search and filtering (TC-01) | [UI search/filter/sort test](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/tests/ui-search-filter-sort.spec.ts) | Not verified. The test is marked `test.fixme()` and was skipped. |
 
-- TC-02: unmatched search returned no products – passed.
-- TC-03: partial and case-insensitive search – expected failure under investigation.
-- TC-06: price-range filtering between 1 and 100 – passed.
-- TC-09: ascending product-name sorting – passed.
-- TC-10: ascending price sorting – passed.
+## 3. Main release risks
 
-For TC-03, searches for `pliers` and `PLIERS` returned the same four products:
+1. **Combined filtering is not verified.** The Product Owner confirmed that search, category and price filters must work together. The current API checks exercise these operations independently, while the combined UI test is skipped.
+2. **Partial search remains unresolved.** The current evidence confirms matching results for `pliers` and `PLIERS`, but does not establish whether an internal partial match such as `liers` works.
+3. **Sorting coverage is incomplete.** The API checks validate the returned page. They do not establish that sorting is correct across the entire catalogue or in both directions.
+4. **Some UI assertions are limited.** The category test confirms that results change, but does not validate the category membership of every returned product.
 
-- Combination Pliers
-- Pliers
-- Long Nose Pliers
-- Slip Joint Pliers
+## 4. Release criteria still requiring evidence
 
-The response for `liers` has not yet been captured, so I cannot confirm whether partial matching behaves as required.
+The following checks should be completed before changing the recommendation:
 
-The TC-04 category-filter test also passed in an earlier local run. However, it currently checks that the product list changes and remains non-empty; it does not verify that every returned product belongs to the selected category.
+- Capture the API response for `liers` and establish whether partial matching works as specified.
+- Complete the combined search, category and price-filter UI test.
+- Verify that every category-filtered result belongs to the selected category.
+- Test the exact minimum and maximum price boundaries.
+- Verify ascending and descending sorting across all result pages.
+- Verify the UI displays a clear no-results message.
+- Measure search and filtering response times against the Product Owner's approximately two-second target.
 
-## 2. Release criteria assessment
+The full scenario list and expected results are recorded in the [Release 2.4 test plan](https://github.com/MartinDeMundia/qa-bootcamp-week4-martin/blob/week4-day19/docs/test-plan.md).
 
-Some individual API checks passed, including unmatched search, price filtering and ascending sorting.
+## 5. What would change the recommendation?
 
-However, the following release criteria remain unverified:
+I would reconsider the HOLD recommendation after the outstanding checks have been executed, failures have been investigated, and the results are supported by test output or CI evidence.
 
-- Partial-name matching against all required search cases.
-- Combined search, category and price filtering.
-- Inclusive minimum and maximum price boundaries.
-- Sorting across all catalogue pages.
-- Clear no-results messaging in the UI.
-- Search and filter response time against the approximately two-second target.
+Any confirmed defects should be documented separately with reproduction steps and supporting evidence. TC-03 should not be reported as a confirmed defect until its outstanding result has been captured and assessed.
 
-The combined UI search, price-range and sorting test (TC-01) remains skipped using `test.fixme()`.
+## 6. Conclusion
 
-## 3. Biggest remaining risk
+The current API results provide useful coverage of individual search, price-filtering and sorting operations. However, the combined workflow and several important release criteria remain unverified.
 
-The biggest risk is that individual search, filtering and sorting operations may work independently but fail when shoppers use them together.
-
-This matters because the Product Owner explicitly confirmed that search, category and price filters must be combinable.
-
-The current API tests exercise these operations independently. They do not yet prove that the combined shopper workflow produces the correct results.
-
-## 4. What would change my recommendation?
-
-I would reconsider the HOLD recommendation after:
-
-1. Capturing and verifying the actual `liers` API response against the partial-search requirement.
-2. Completing the combined search, category and price-filter regression scenario.
-3. Verifying that every filtered result satisfies the selected category and price conditions.
-4. Testing sorting across all result pages.
-5. Recording response-time measurements and checking them against the agreed target.
-6. Confirming that the UI displays a clear message when no products match.
-
-Once these checks are complete and any confirmed release-blocking defects are resolved, I can reassess the release recommendation.
-
-## 5. Conclusion
-
-The current automated tests provide useful regression coverage, but passing individual API checks is not enough to demonstrate that the full Release 2.4 shopper workflow is ready.
-
-My recommendation is to HOLD pending verification of the outstanding release criteria.
+For that reason, I recommend **HOLD** rather than approving Release 2.4 based on incomplete test coverage.
