@@ -127,3 +127,14 @@ Risks ranked by likelihood and potential impact.
 - Products with identical prices to verify numerical sorting without imposing an undefined tie-break rule.
 
 
+
+## Test Execution Results
+
+| Test Case | Result | Observation | Evidence |
+|---|---|---|---|
+| TC-02 | PASS | API returned an empty product list for an unmatched search term. | API regression test |
+| TC-03 | FAIL | Partial and case-insensitive search assertion failed during API testing. Further investigation required. | Playwright error context |
+| TC-04 | PASS | Hammer category filtering returned matching products after catalogue loading. | CI run |
+| TC-06 | PASS | API returned products within the requested price range of 1–100. | API regression test |
+| TC-09 | PASS | Returned product names were in ascending alphabetical order. | API regression test |
+| TC-10 | PASS | Returned product prices were in ascending numerical order. | API regression test |
